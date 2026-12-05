@@ -1,0 +1,6 @@
+{
+  "name": "CHIÊU NGUYỆT DAO",
+  "description": "Thế giới truyện dưới ánh trăng — Lưu trữ, giới thiệu và đọc các nhân vật, cốt truyện và nội dung tương tác.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

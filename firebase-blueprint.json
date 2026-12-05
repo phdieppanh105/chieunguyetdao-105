@@ -1,0 +1,474 @@
+{
+  "entities": {
+    "Character": {
+      "title": "Character",
+      "description": "A story character stored in Chieu Nguyet Dao.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "images": {
+          "type": "array",
+          "description": "1 to 3 media IDs for character gallery"
+        },
+        "slogan": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "hashtags": {
+          "type": "array",
+          "description": "Character hashtags allowing spaces"
+        },
+        "characterInfo": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "story": {
+          "type": "string",
+          "maxLength": 80000
+        },
+        "firstMessage": {
+          "type": "string",
+          "maxLength": 30000
+        },
+        "moonNote": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "googleAIStudioLink": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "nglLink": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "image",
+        "images",
+        "slogan",
+        "hashtags",
+        "characterInfo",
+        "story",
+        "firstMessage",
+        "moonNote",
+        "googleAIStudioLink",
+        "nglLink",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Compressed image stored safely in Firestore for cross-device sync.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 850000
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 50
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["character", "avatar"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "dataUrl", "mimeType", "ownerId", "kind", "createdAt"]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public display profile for comments and replies without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "googleDisplayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "avatarMediaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "nickname", "googleDisplayName", "avatarMediaId", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private PII profile isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment or reply under a character.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "characterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorDisplayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "authorNickname": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "authorAvatarMediaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "parentCommentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "replyToAuthorName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "characterId",
+        "authorId",
+        "authorDisplayName",
+        "authorNickname",
+        "authorAvatarMediaId",
+        "content",
+        "parentCommentId",
+        "replyToAuthorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Admin notification triggered when a user posts a comment or reply.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["comment", "reply"]
+        },
+        "characterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "characterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "commentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "preview": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "characterId",
+        "characterName",
+        "commentId",
+        "authorId",
+        "authorName",
+        "preview",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "Song": {
+      "title": "Song",
+      "description": "YouTube music track in the global persistent playlist.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "artist": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "youtubeVideoId": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "thumbnail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artist",
+        "youtubeUrl",
+        "youtubeVideoId",
+        "thumbnail",
+        "createdAt",
+        "createdBy",
+        "isActive",
+        "order"
+      ]
+    },
+    "CharacterStats": {
+      "title": "CharacterStats",
+      "description": "Real-time view/interaction, GGAI Studio chat click, and user like counters for a character.",
+      "type": "object",
+      "properties": {
+        "characterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "viewCount": {
+          "type": "integer"
+        },
+        "chatCount": {
+          "type": "integer"
+        },
+        "likeCount": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["characterId", "viewCount", "chatCount", "likeCount", "updatedAt"]
+    },
+    "CharacterLike": {
+      "title": "CharacterLike",
+      "description": "Per-user persistent heart/like record linking one verified user to one character.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "characterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "characterId", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/Character" },
+      "description": "Publicly readable character records managed exclusively by Admin."
+    },
+    "/character_stats/{characterId}": {
+      "schema": { "$ref": "#/entities/CharacterStats" },
+      "description": "Publicly readable view, GGAI Studio chat click, and like counters."
+    },
+    "/character_likes/{likeId}": {
+      "schema": { "$ref": "#/entities/CharacterLike" },
+      "description": "Authenticated per-user heart toggle records atomically synced with character_stats."
+    },
+    "/characters/{characterId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments and replies on a character."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Uploaded image blobs compressed for cross-device availability."
+    },
+    "/users_public/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public nickname and avatar reference for signed-in users."
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Private PII isolated to the owner or admin."
+    },
+    "/admin_notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Comment notifications readable and manageable only by Admin."
+    },
+    "/songs/{songId}": {
+      "schema": { "$ref": "#/entities/Song" },
+      "description": "Global YouTube playlist tracks managed exclusively by Admin."
+    }
+  }
+}

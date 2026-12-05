@@ -1,0 +1,670 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+    --moon-pastel: #C1DBE8;
+    --moon-burgundy: #43302E;
+    --moon-vanilla: #FFFDF7;
+    --moon-buttermilk: #FFF1B8;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Soft moonlit ambient gradients (compositor-friendly, zero lag on low-end mobile) */
+.moonlight-backdrop {
+  background-image:
+    radial-gradient(60% 45% at 18% 0%, rgba(193, 219, 232, 0.42) 0%, rgba(193, 219, 232, 0) 70%),
+    radial-gradient(50% 40% at 88% 8%, rgba(255, 241, 184, 0.48) 0%, rgba(255, 241, 184, 0) 68%);
+}
+
+.dark .moonlight-backdrop {
+  background-image:
+    radial-gradient(60% 45% at 18% 0%, rgba(193, 219, 232, 0.14) 0%, rgba(193, 219, 232, 0) 70%),
+    radial-gradient(50% 40% at 88% 8%, rgba(255, 241, 184, 0.09) 0%, rgba(255, 241, 184, 0) 68%);
+}
+
+/* Subtle poetic scrollbar for long story & first message reading panes */
+.moon-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.moon-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.moon-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(67, 48, 46, 0.22);
+  border-radius: 9999px;
+}
+
+.dark .moon-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(193, 219, 232, 0.28);
+}
+
+@keyframes bunny-glide {
+  0% {
+    transform: translate3d(-18%, 0, 0);
+  }
+  100% {
+    transform: translate3d(115%, 0, 0);
+  }
+}
+
+@keyframes bunny-hop {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  45% {
+    transform: translate3d(0, -10px, 0) rotate(2.5deg);
+  }
+  70% {
+    transform: translate3d(0, -2px, 0) rotate(-0.5deg);
+  }
+}
+
+@keyframes ear-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes moon-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes moon-card-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes mote-drift {
+  0%, 100% {
+    opacity: 0.2;
+    transform: translate3d(0, 4px, 0) scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(8px, -12px, 0) scale(1.12) rotate(18deg);
+  }
+}
+
+@keyframes shooting-star {
+  0%, 72% {
+    opacity: 0;
+    transform: translate3d(-40px, -20px, 0) rotate(-18deg) scaleX(0.4);
+  }
+  78% {
+    opacity: 0.75;
+    transform: translate3d(60px, 22px, 0) rotate(-18deg) scaleX(1);
+  }
+  86%, 100% {
+    opacity: 0;
+    transform: translate3d(190px, 74px, 0) rotate(-18deg) scaleX(0.3);
+  }
+}
+
+@keyframes note-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(0, -2.5px, 0) rotate(-5deg);
+  }
+  65% {
+    transform: translate3d(0, -1px, 0) rotate(4deg);
+  }
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-bunny-glide {
+  animation: bunny-glide 14s linear infinite;
+}
+
+.animate-bunny-glide-delayed {
+  animation: bunny-glide 18s linear infinite;
+  animation-delay: -7s;
+}
+
+.animate-bunny-hop {
+  animation: bunny-hop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.animate-bunny-hop-alt {
+  animation: bunny-hop 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  animation-delay: -0.35s;
+}
+
+.animate-ear-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: ear-sway 0.85s ease-in-out infinite;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 2.6s ease-in-out infinite;
+}
+
+.animate-moon-fade-up {
+  animation: moon-fade-up 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-moon-card-in {
+  animation: moon-card-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 5.5s ease-in-out infinite;
+}
+
+.animate-mote-drift {
+  animation: mote-drift 13s ease-in-out infinite;
+}
+
+.animate-shooting-star {
+  animation: shooting-star 13s ease-out infinite;
+}
+
+.animate-note-bob {
+  animation: note-bob 1.45s ease-in-out infinite;
+}
+
+.animate-eq-bar {
+  transform-origin: bottom;
+  animation: eq-bar 0.75s ease-in-out infinite;
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(38px, 108vh, 0) rotate(220deg);
+  }
+}
+
+@keyframes sparkle-pop {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -50%, 0) scale(0.35) rotate(0deg);
+  }
+  60% {
+    opacity: 0.85;
+    transform: translate3d(-50%, -85%, 0) scale(1.15) rotate(28deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -120%, 0) scale(0.75) rotate(48deg);
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.32);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes anime-leap {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleX(1.07) scaleY(0.91) rotate(2deg);
+  }
+  15% {
+    transform: translate3d(0, -10px, 0) scaleX(0.94) scaleY(1.08) rotate(-8deg);
+  }
+  42% {
+    transform: translate3d(0, -24px, 0) scaleX(0.98) scaleY(1.03) rotate(-2deg);
+  }
+  68% {
+    transform: translate3d(0, -11px, 0) scaleX(0.95) scaleY(1.06) rotate(7deg);
+  }
+  84% {
+    transform: translate3d(0, 1px, 0) scaleX(1.09) scaleY(0.89) rotate(1deg);
+  }
+}
+
+@keyframes anime-leap-chibi {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleX(1.06) scaleY(0.92) rotate(1deg);
+  }
+  20% {
+    transform: translate3d(0, -15px, 0) scaleX(0.95) scaleY(1.07) rotate(-7deg);
+  }
+  50% {
+    transform: translate3d(0, -20px, 0) scaleX(1) scaleY(1) rotate(3deg);
+  }
+  80% {
+    transform: translate3d(0, 1px, 0) scaleX(1.08) scaleY(0.9) rotate(0deg);
+  }
+}
+
+@keyframes scarf-wave {
+  0%, 100% {
+    transform: rotate(-4deg) scaleX(1);
+  }
+  35% {
+    transform: rotate(9deg) scaleX(1.08);
+  }
+  70% {
+    transform: rotate(-8deg) scaleX(0.94);
+  }
+}
+
+@keyframes paw-stride {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes paw-stride-back {
+  0%, 100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes cloud-drift {
+  0% {
+    transform: translate3d(-12%, 0, 0);
+  }
+  100% {
+    transform: translate3d(112%, 0, 0);
+  }
+}
+
+@keyframes blossom-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, -8px, 0) rotate(0deg);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(44px, 34px, 0) rotate(160deg);
+  }
+}
+
+@keyframes speed-dash {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0) scaleX(0.85);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(-6px, 0, 0) scaleX(1.1);
+  }
+}
+
+@keyframes garden-bg-breathe {
+  0%, 100% {
+    transform: scale(1.04) translate3d(-0.8%, 0.4%, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(0.8%, -0.5%, 0);
+  }
+}
+
+@keyframes garden-bunny-journey {
+  0% {
+    transform: translate3d(-16%, 0, 0);
+  }
+  42% {
+    transform: translate3d(44%, 0, 0);
+  }
+  56% {
+    transform: translate3d(47%, 0, 0);
+  }
+  100% {
+    transform: translate3d(114%, 0, 0);
+  }
+}
+
+@keyframes garden-bunny-hop {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleX(1.03) scaleY(0.96) rotate(1deg);
+  }
+  20% {
+    transform: translate3d(0, -13px, 0) scaleX(0.97) scaleY(1.04) rotate(-4deg);
+  }
+  48% {
+    transform: translate3d(0, -18px, 0) scaleX(0.99) scaleY(1.02) rotate(0deg);
+  }
+  75% {
+    transform: translate3d(0, -6px, 0) scaleX(0.98) scaleY(1.02) rotate(4deg);
+  }
+  88% {
+    transform: translate3d(0, 1px, 0) scaleX(1.04) scaleY(0.95) rotate(0deg);
+  }
+}
+
+@keyframes ground-shadow-hop {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.42;
+  }
+  48% {
+    transform: scaleX(0.76) scaleY(0.76);
+    opacity: 0.2;
+  }
+}
+
+@keyframes bunny-blink {
+  0%, 44%, 49%, 92%, 97%, 100% {
+    transform: scaleY(1);
+  }
+  46.5%, 94.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes butterfly-flutter {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
+  }
+  25% {
+    transform: translate3d(8px, -11px, 0) rotate(5deg) scale(1.05);
+  }
+  50% {
+    transform: translate3d(16px, -4px, 0) rotate(-4deg) scale(0.96);
+  }
+  75% {
+    transform: translate3d(6px, -14px, 0) rotate(7deg) scale(1.04);
+  }
+}
+
+@keyframes butterfly-wings {
+  0%, 100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.32);
+  }
+}
+
+@keyframes flower-sway {
+  0%, 100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+
+@keyframes mist-glide {
+  0% {
+    transform: translate3d(-14%, 0, 0) scaleY(1);
+    opacity: 0.26;
+  }
+  50% {
+    transform: translate3d(8%, -3px, 0) scaleY(1.06);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(-14%, 0, 0) scaleY(1);
+    opacity: 0.26;
+  }
+}
+
+@keyframes firefly-orbit {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translate3d(0, 4px, 0) scale(0.75);
+  }
+  35% {
+    opacity: 0.92;
+    transform: translate3d(12px, -10px, 0) scale(1.18);
+  }
+  70% {
+    opacity: 0.55;
+    transform: translate3d(-8px, -18px, 0) scale(0.95);
+  }
+}
+
+@keyframes garden-petal-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, -14px, 0) rotate(0deg) scale(0.85);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(88px, 72px, 0) rotate(210deg) scale(1.05);
+  }
+}
+
+.animate-petal-fall {
+  animation: petal-fall 14s linear infinite;
+}
+
+.animate-sparkle-pop {
+  animation: sparkle-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-heart-pop {
+  animation: heart-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-anime-leap {
+  transform-origin: 50% 85%;
+  animation: anime-leap 0.78s cubic-bezier(0.34, 1.45, 0.64, 1) infinite;
+}
+
+.animate-anime-leap-chibi {
+  transform-origin: 50% 85%;
+  animation: anime-leap-chibi 0.68s cubic-bezier(0.34, 1.45, 0.64, 1) infinite;
+  animation-delay: -0.22s;
+}
+
+.animate-scarf-wave {
+  transform-origin: 90% 50%;
+  animation: scarf-wave 0.55s ease-in-out infinite;
+}
+
+.animate-paw-stride {
+  transform-box: fill-box;
+  transform-origin: 35% 30%;
+  animation: paw-stride 0.39s ease-in-out infinite;
+}
+
+.animate-paw-stride-back {
+  transform-box: fill-box;
+  transform-origin: 70% 35%;
+  animation: paw-stride-back 0.39s ease-in-out infinite;
+}
+
+.animate-cloud-drift {
+  animation: cloud-drift 38s linear infinite;
+}
+
+.animate-cloud-drift-slow {
+  animation: cloud-drift 54s linear infinite;
+  animation-delay: -24s;
+}
+
+.animate-blossom-float {
+  animation: blossom-float 5.2s ease-in-out infinite;
+}
+
+.animate-speed-dash {
+  transform-origin: right center;
+  animation: speed-dash 0.45s ease-in-out infinite;
+}
+
+.animate-garden-bg-breathe {
+  animation: garden-bg-breathe 20s ease-in-out infinite;
+}
+
+.animate-garden-bunny-journey {
+  animation: garden-bunny-journey 16s linear infinite;
+}
+
+.animate-garden-bunny-hop {
+  transform-origin: 50% 86%;
+  animation: garden-bunny-hop 0.92s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.animate-ground-shadow-hop {
+  transform-origin: center;
+  animation: ground-shadow-hop 0.92s ease-in-out infinite;
+}
+
+.animate-bunny-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bunny-blink 4.4s ease-in-out infinite;
+}
+
+.animate-butterfly-flutter {
+  animation: butterfly-flutter 4.6s ease-in-out infinite;
+}
+
+.animate-butterfly-wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: butterfly-wings 0.28s ease-in-out infinite;
+}
+
+.animate-flower-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flower-sway 4.2s ease-in-out infinite;
+}
+
+.animate-mist-glide {
+  animation: mist-glide 14s ease-in-out infinite;
+}
+
+.animate-firefly-orbit {
+  animation: firefly-orbit 6.5s ease-in-out infinite;
+}
+
+.animate-garden-petal-drift {
+  animation: garden-petal-drift 7.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-bunny-glide,
+  .animate-bunny-glide-delayed,
+  .animate-bunny-hop,
+  .animate-bunny-hop-alt,
+  .animate-ear-sway,
+  .animate-star-twinkle,
+  .animate-moon-fade-up,
+  .animate-moon-card-in,
+  .animate-float-gentle,
+  .animate-mote-drift,
+  .animate-shooting-star,
+  .animate-note-bob,
+  .animate-eq-bar,
+  .animate-petal-fall,
+  .animate-sparkle-pop,
+  .animate-heart-pop,
+  .animate-anime-leap,
+  .animate-anime-leap-chibi,
+  .animate-scarf-wave,
+  .animate-paw-stride,
+  .animate-paw-stride-back,
+  .animate-cloud-drift,
+  .animate-cloud-drift-slow,
+  .animate-blossom-float,
+  .animate-speed-dash,
+  .animate-garden-bg-breathe,
+  .animate-garden-bunny-journey,
+  .animate-garden-bunny-hop,
+  .animate-ground-shadow-hop,
+  .animate-bunny-blink,
+  .animate-butterfly-flutter,
+  .animate-butterfly-wings,
+  .animate-flower-sway,
+  .animate-mist-glide,
+  .animate-firefly-orbit,
+  .animate-garden-petal-drift {
+    animation: none !important;
+  }
+}
