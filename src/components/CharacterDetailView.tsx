@@ -60,6 +60,9 @@ export const CharacterDetailView: React.FC<CharacterDetailViewProps> = ({
 
   useEffect(() => {
     setActiveImgIndex(0);
+  }, [characterId]);
+
+  useEffect(() => {
     if (initialCharacter && initialCharacter.id === characterId) {
       setCharacter(initialCharacter);
       setLoading(false);
@@ -132,8 +135,10 @@ export const CharacterDetailView: React.FC<CharacterDetailViewProps> = ({
     );
   }
 
-  const gallery = character.images?.length ? character.images : [character.image];
-  const activeImageId = gallery[activeImgIndex] || gallery[0];
+  const rawGallery = character.images?.length ? character.images.filter(Boolean) : [];
+  const gallery = rawGallery.length > 0 ? rawGallery : [character.image].filter(Boolean);
+  const safeImgIndex = Math.min(activeImgIndex, Math.max(0, gallery.length - 1));
+  const activeImageId = gallery[safeImgIndex] || '';
   const isSafeExternalUrl = (url?: string) =>
     Boolean(url && /^https?:\/\//i.test(url.trim()));
   const hasGGAILink = isSafeExternalUrl(character.googleAIStudioLink);
@@ -389,7 +394,7 @@ export const CharacterDetailView: React.FC<CharacterDetailViewProps> = ({
             <div className="flex items-center gap-2.5 mb-4">
               <Feather className="w-5 h-5 text-[#43302E] dark:text-[#FFF1B8]" />
               <h2 id="moon-note-heading" className="font-display text-2xl sm:text-3xl font-semibold">
-                Ghi Chú Của Chiêu Nguyệt Dao
+                Note
               </h2>
             </div>
             <div className="max-h-[360px] overflow-y-auto moon-scroll pr-2 text-sm sm:text-base leading-relaxed text-[#43302E]/90 dark:text-[#FFFDF7]/90 whitespace-pre-wrap break-words">

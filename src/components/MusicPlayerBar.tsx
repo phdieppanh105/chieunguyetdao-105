@@ -94,33 +94,52 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
   const playbackConfirmedRef = useRef(false);
   const userStoppedRef = useRef(false);
   const currentSongIdRef = useRef<string | null>(null);
+  const allSongsRef = useRef<Song[]>(songs);
   const activeSongsRef = useRef<Song[]>(activeSongs);
+  const volumeRef = useRef<number>(volume);
 
   currentSongIdRef.current = currentSongId;
+  allSongsRef.current = songs;
   activeSongsRef.current = activeSongs;
+  volumeRef.current = volume;
 
   const currentIndex = useMemo(
     () => activeSongs.findIndex((s) => s.id === currentSongId),
     [activeSongs, currentSongId],
   );
-  const currentSong = currentIndex >= 0 ? activeSongs[currentIndex] : activeSongs[0] || null;
+  const currentSong =
+    (currentSongId
+      ? activeSongs.find((s) => s.id === currentSongId) ||
+        songs.find((s) => s.id === currentSongId)
+      : null) ||
+    activeSongs[0] ||
+    null;
 
-  const playSongById = useCallback((songId: string, opts?: {fromAutoplay?: boolean}) => {
-    const target = activeSongsRef.current.find((s) => s.id === songId);
-    if (!target) return;
-    userStoppedRef.current = false;
-    hasAutoSelectedInitialRef.current = true;
-    setCurrentSongId(target.id);
-    setCurrentTime(0);
-    setDuration(0);
-    if (playerRef.current && ytPlayerReadyRef.current) {
-      playerRef.current.loadVideoById(target.youtubeVideoId);
-      playerRef.current.playVideo();
-      if (!opts?.fromAutoplay) {
-        setIsPlaying(true);
+  const playSongById = useCallback(
+    (songId: string, opts?: {fromAutoplay?: boolean; allowInactive?: boolean}) => {
+      const pool = opts?.allowInactive ? allSongsRef.current : activeSongsRef.current;
+      const target = pool.find((s) => s.id === songId);
+      if (!target) return;
+      userStoppedRef.current = false;
+      hasAutoSelectedInitialRef.current = true;
+      currentSongIdRef.current = target.id;
+      setCurrentSongId(target.id);
+      setCurrentTime(0);
+      setDuration(0);
+      if (
+        playerRef.current &&
+        ytPlayerReadyRef.current &&
+        typeof playerRef.current.loadVideoById === 'function'
+      ) {
+        playerRef.current.loadVideoById(target.youtubeVideoId);
+        playerRef.current.playVideo?.();
+        if (!opts?.fromAutoplay) {
+          setIsPlaying(true);
+        }
       }
-    }
-  }, []);
+    },
+    [],
+  );
 
   const handleRandomPlay = useCallback(() => {
     const list = activeSongsRef.current;
@@ -187,11 +206,11 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
       events: {
         onReady: (event) => {
           ytPlayerReadyRef.current = true;
-          event.target.setVolume(volume);
+          event.target.setVolume?.(volumeRef.current);
           if (userStoppedRef.current) return;
 
           if (currentSongIdRef.current) {
-            const target = activeSongsRef.current.find((s) => s.id === currentSongIdRef.current);
+            const target = allSongsRef.current.find((s) => s.id === currentSongIdRef.current);
             if (target) {
               event.target.loadVideoById(target.youtubeVideoId);
               event.target.playVideo();
@@ -203,6 +222,7 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
             hasAutoSelectedInitialRef.current = true;
             const list = activeSongsRef.current;
             const randomSong = list[Math.floor(Math.random() * list.length)];
+            currentSongIdRef.current = randomSong.id;
             setCurrentSongId(randomSong.id);
             event.target.loadVideoById(randomSong.youtubeVideoId);
             event.target.playVideo();
@@ -235,22 +255,31 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
 
     return () => {
       ytPlayerReadyRef.current = false;
-      playerRef.current?.destroy();
+      try {
+        playerRef.current?.destroy?.();
+      } catch {
+        // Ignore cleanup error if YouTube iframe is already detached
+      }
       playerRef.current = null;
     };
   }, [ytReady, handleNext]);
 
-  // Sync Admin "Phát thử" requests
+  // Sync Admin "Phát thử" requests (supports both active and hidden tracks)
   useEffect(() => {
     if (!requestedSongId) return;
-    playSongById(requestedSongId);
+    playSongById(requestedSongId, {allowInactive: true});
     onClearRequestedSong();
   }, [requestedSongId, playSongById, onClearRequestedSong]);
 
   // Sync if current song is deleted or deactivated
   useEffect(() => {
     if (activeSongs.length === 0) {
-      playerRef.current?.stopVideo();
+      if (currentSongId && songs.some((s) => s.id === currentSongId)) {
+        return;
+      }
+      if (ytPlayerReadyRef.current && typeof playerRef.current?.stopVideo === 'function') {
+        playerRef.current.stopVideo();
+      }
       setCurrentSongId(null);
       setIsPlaying(false);
       setCurrentTime(0);
@@ -258,8 +287,14 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
       return;
     }
 
-    if (currentSongId && !activeSongs.some((s) => s.id === currentSongId)) {
-      playerRef.current?.stopVideo();
+    if (
+      currentSongId &&
+      !activeSongs.some((s) => s.id === currentSongId) &&
+      !songs.some((s) => s.id === currentSongId)
+    ) {
+      if (ytPlayerReadyRef.current && typeof playerRef.current?.stopVideo === 'function') {
+        playerRef.current.stopVideo();
+      }
       if (isPlaying) {
         playSongById(activeSongs[0].id);
       } else {
@@ -268,7 +303,7 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
         setDuration(0);
       }
     }
-  }, [activeSongs, currentSongId, isPlaying, playSongById]);
+  }, [activeSongs, songs, currentSongId, isPlaying, playSongById]);
 
   // Immediately try to auto-play a random added song as soon as songs load & player is ready
   useEffect(() => {
@@ -280,8 +315,10 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
 
   // Fallback: if browser autoplay policy paused unmuted audio before interaction, start cleanly on first tap/click/key
   useEffect(() => {
-    const handleFirstUserGesture = () => {
+    const handleFirstUserGesture = (event: Event) => {
       if (playbackConfirmedRef.current || userStoppedRef.current) return;
+      const targetEl = event.target as HTMLElement | null;
+      if (targetEl?.closest?.('[aria-label="Trình phát nhạc"]')) return;
       const list = activeSongsRef.current;
       if (list.length === 0) return;
 
@@ -305,9 +342,11 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
   useEffect(() => {
     if (!isPlaying) return;
     const id = window.setInterval(() => {
-      if (!playerRef.current) return;
+      if (!playerRef.current || !ytPlayerReadyRef.current) return;
+      if (typeof playerRef.current.getCurrentTime !== 'function') return;
       const cur = playerRef.current.getCurrentTime();
-      const dur = playerRef.current.getDuration();
+      const dur =
+        typeof playerRef.current.getDuration === 'function' ? playerRef.current.getDuration() : 0;
       if (Number.isFinite(cur)) setCurrentTime(cur);
       if (Number.isFinite(dur) && dur > 0) setDuration(dur);
     }, 500);
@@ -326,10 +365,14 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
     }
 
     if (isPlaying) {
-      playerRef.current?.pauseVideo();
+      if (ytPlayerReadyRef.current) {
+        playerRef.current?.pauseVideo?.();
+      }
       setIsPlaying(false);
     } else {
-      playerRef.current?.playVideo();
+      if (ytPlayerReadyRef.current) {
+        playerRef.current?.playVideo?.();
+      }
       setIsPlaying(true);
     }
   };
@@ -338,32 +381,36 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
     userStoppedRef.current = true;
     hasAutoSelectedInitialRef.current = true;
     playbackConfirmedRef.current = true;
-    playerRef.current?.stopVideo();
+    if (ytPlayerReadyRef.current) {
+      playerRef.current?.stopVideo?.();
+    }
     setIsPlaying(false);
     setCurrentTime(0);
   };
 
   const handleToggleMute = () => {
-    if (!playerRef.current) return;
-    if (isMuted) {
-      playerRef.current.unMute();
-      playerRef.current.setVolume(volume);
+    if (!playerRef.current || !ytPlayerReadyRef.current) return;
+    if (isMuted || volume === 0) {
+      const nextVol = volume === 0 ? 50 : volume;
+      if (volume === 0) setVolume(nextVol);
+      playerRef.current.unMute?.();
+      playerRef.current.setVolume?.(nextVol);
       setIsMuted(false);
     } else {
-      playerRef.current.mute();
+      playerRef.current.mute?.();
       setIsMuted(true);
     }
   };
 
   const handleVolumeChange = (val: number) => {
     setVolume(val);
-    if (playerRef.current) {
-      playerRef.current.setVolume(val);
+    if (playerRef.current && ytPlayerReadyRef.current) {
+      playerRef.current.setVolume?.(val);
       if (val > 0 && isMuted) {
-        playerRef.current.unMute();
+        playerRef.current.unMute?.();
         setIsMuted(false);
       } else if (val === 0 && !isMuted) {
-        playerRef.current.mute();
+        playerRef.current.mute?.();
         setIsMuted(true);
       }
     }
@@ -372,7 +419,9 @@ export const MusicPlayerBar: React.FC<MusicPlayerBarProps> = ({
   const handleSeekCommit = (seconds: number) => {
     setSeekingValue(null);
     setCurrentTime(seconds);
-    playerRef.current?.seekTo(seconds, true);
+    if (ytPlayerReadyRef.current) {
+      playerRef.current?.seekTo?.(seconds, true);
+    }
   };
 
   const displayTime = seekingValue !== null ? seekingValue : currentTime;

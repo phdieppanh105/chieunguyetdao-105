@@ -91,13 +91,16 @@ export const CharacterFormModal: React.FC<CharacterFormModalProps> = ({
     setError('');
   }, [open, editingCharacter]);
 
+  const imageSlotsRef = useRef<LocalSlot[]>([]);
+  imageSlotsRef.current = imageSlots;
+
   useEffect(() => {
     return () => {
-      imageSlots.forEach((slot) => {
+      imageSlotsRef.current.forEach((slot) => {
         if (slot.type === 'file') URL.revokeObjectURL(slot.previewUrl);
       });
     };
-  }, [imageSlots]);
+  }, []);
 
   if (!open) return null;
 
@@ -160,6 +163,9 @@ export const CharacterFormModal: React.FC<CharacterFormModalProps> = ({
       return;
     }
 
+    const normalizeUrlScheme = (val: string) =>
+      val.trim().replace(/^https?:\/\//i, (match) => match.toLowerCase());
+
     const input = {
       name: name.trim(),
       slogan: slogan.trim(),
@@ -168,8 +174,8 @@ export const CharacterFormModal: React.FC<CharacterFormModalProps> = ({
       story,
       firstMessage,
       moonNote,
-      googleAIStudioLink: googleAIStudioLink.trim(),
-      nglLink: nglLink.trim(),
+      googleAIStudioLink: normalizeUrlScheme(googleAIStudioLink),
+      nglLink: normalizeUrlScheme(nglLink),
     };
 
     setSaving(true);
@@ -378,7 +384,7 @@ export const CharacterFormModal: React.FC<CharacterFormModalProps> = ({
 
             <div>
               <label htmlFor="char-moon-note" className="block text-sm font-medium mb-1.5">
-                Ghi Chú Của Chiêu Nguyệt Dao
+                Note
               </label>
               <textarea
                 id="char-moon-note"

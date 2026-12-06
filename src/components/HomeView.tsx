@@ -18,6 +18,7 @@ interface HomeViewProps {
 function normalizeForSearch(text: string): string {
   return text
     .toLowerCase()
+    .replace(/đ/g, 'd')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim();

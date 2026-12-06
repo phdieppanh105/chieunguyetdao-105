@@ -45,7 +45,13 @@ export const LazyMediaImage: React.FC<LazyMediaImageProps> = ({
 
   useEffect(() => {
     let active = true;
-    if (!inView || !mediaId) return;
+    if (!mediaId) {
+      setSrc(null);
+      setFailed(false);
+      return;
+    }
+    if (!inView) return;
+    setSrc(null);
     setFailed(false);
     getMediaDataUrl(mediaId).then((url) => {
       if (!active) return;

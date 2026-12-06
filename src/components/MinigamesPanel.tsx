@@ -283,10 +283,24 @@ const MoonlightMemoryMatch: React.FC<{soundEnabled: boolean}> = ({soundEnabled})
     }
   });
 
+  const flipTimerRef = useRef<number | null>(null);
+
+  const clearFlipTimer = useCallback(() => {
+    if (flipTimerRef.current !== null) {
+      window.clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearFlipTimer();
+  }, [clearFlipTimer]);
+
   const matchedPairs = deck.filter((c) => c.matched).length / 2;
   const isWon = matchedPairs === MEMORY_SYMBOLS.length;
 
   const restart = () => {
+    clearFlipTimer();
     setDeck(createShuffledDeck());
     setSelected([]);
     setMoves(0);
@@ -333,7 +347,9 @@ const MoonlightMemoryMatch: React.FC<{soundEnabled: boolean}> = ({soundEnabled})
         }
       } else {
         setLocked(true);
-        window.setTimeout(() => {
+        clearFlipTimer();
+        flipTimerRef.current = window.setTimeout(() => {
+          flipTimerRef.current = null;
           setDeck((curr) =>
             curr.map((c, i) =>
               i === firstIdx || i === secondIdx ? {...c, flipped: false} : c,

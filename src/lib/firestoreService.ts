@@ -162,6 +162,9 @@ export async function createCharacter(
     uploadedIds.push(mediaId);
   }
 
+  const normalizeSafeUrl = (val: string) =>
+    val.trim().replace(/^https?:\/\//i, (m) => m.toLowerCase()).slice(0, 1000);
+
   const id = generateId('char');
   const path = `characters/${id}`;
   const payload = {
@@ -175,8 +178,8 @@ export async function createCharacter(
     story: input.story.slice(0, 80000),
     firstMessage: input.firstMessage.slice(0, 30000),
     moonNote: input.moonNote.slice(0, 15000),
-    googleAIStudioLink: input.googleAIStudioLink.trim().slice(0, 1000),
-    nglLink: input.nglLink.trim().slice(0, 1000),
+    googleAIStudioLink: normalizeSafeUrl(input.googleAIStudioLink),
+    nglLink: normalizeSafeUrl(input.nglLink),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
@@ -231,7 +234,10 @@ export async function updateCharacter(
     }
   }
 
-  const removedMediaIds = existing.images.filter((oldId) => !finalMediaIds.includes(oldId));
+  const removedMediaIds = (existing.images || []).filter((oldId) => !finalMediaIds.includes(oldId));
+
+  const normalizeSafeUrl = (val: string) =>
+    val.trim().replace(/^https?:\/\//i, (m) => m.toLowerCase()).slice(0, 1000);
 
   const path = `characters/${existing.id}`;
   try {
@@ -245,8 +251,8 @@ export async function updateCharacter(
       story: input.story.slice(0, 80000),
       firstMessage: input.firstMessage.slice(0, 30000),
       moonNote: input.moonNote.slice(0, 15000),
-      googleAIStudioLink: input.googleAIStudioLink.trim().slice(0, 1000),
-      nglLink: input.nglLink.trim().slice(0, 1000),
+      googleAIStudioLink: normalizeSafeUrl(input.googleAIStudioLink),
+      nglLink: normalizeSafeUrl(input.nglLink),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -771,9 +777,11 @@ export async function addSong(params: {
 }
 
 export async function swapSongsOrder(songA: Song, songB: Song): Promise<void> {
+  const nextOrderForA = songA.order === songB.order ? songB.order + 1 : songB.order;
+  const nextOrderForB = songA.order === songB.order ? Math.max(0, songA.order) : songA.order;
   const batch = writeBatch(db);
-  batch.update(doc(db, 'songs', songA.id), {order: songB.order});
-  batch.update(doc(db, 'songs', songB.id), {order: songA.order});
+  batch.update(doc(db, 'songs', songA.id), {order: nextOrderForA});
+  batch.update(doc(db, 'songs', songB.id), {order: nextOrderForB});
   try {
     await batch.commit();
   } catch (error) {

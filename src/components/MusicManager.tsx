@@ -114,7 +114,21 @@ export const MusicManager: React.FC<MusicManagerProps> = ({
   const handleMove = async (index: number, direction: -1 | 1) => {
     const targetIdx = index + direction;
     if (targetIdx < 0 || targetIdx >= songs.length) return;
-    await swapSongsOrder(songs[index], songs[targetIdx]);
+    setError('');
+    try {
+      await swapSongsOrder(songs[index], songs[targetIdx]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể đổi thứ tự bài hát.');
+    }
+  };
+
+  const handleToggleActive = async (song: Song) => {
+    setError('');
+    try {
+      await toggleSongActive(song);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể cập nhật trạng thái bài hát.');
+    }
   };
 
   return (
@@ -288,7 +302,7 @@ export const MusicManager: React.FC<MusicManagerProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => toggleSongActive(song)}
+                    onClick={() => handleToggleActive(song)}
                     title={song.isActive ? 'Ẩn bài hát' : 'Hiện bài hát'}
                     className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-[#43302E]/15 dark:border-[#C1DBE8]/20 hover:bg-[#43302E]/10"
                   >

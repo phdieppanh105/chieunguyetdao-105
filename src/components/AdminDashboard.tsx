@@ -63,9 +63,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleOpenNotification = async (notif: AdminNotification) => {
     if (!notif.isRead) {
-      await markNotificationRead(notif.id);
+      try {
+        await markNotificationRead(notif.id);
+      } catch (err) {
+        console.warn('Mark notification read skipped:', err);
+      }
     }
     onSelectCharacter(notif.characterId);
+  };
+
+  const handleMarkNotificationRead = async (id: string) => {
+    try {
+      await markNotificationRead(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể cập nhật thông báo.');
+    }
+  };
+
+  const handleDeleteNotification = async (id: string) => {
+    try {
+      await deleteNotification(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể xóa thông báo.');
+    }
   };
 
   return (
@@ -260,7 +280,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {!notif.isRead && (
                       <button
                         type="button"
-                        onClick={() => markNotificationRead(notif.id)}
+                        onClick={() => handleMarkNotificationRead(notif.id)}
                         title="Đánh dấu đã đọc"
                         className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-[#43302E]/15 dark:border-[#C1DBE8]/20 hover:bg-[#C1DBE8]/35"
                       >
@@ -269,7 +289,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     )}
                     <button
                       type="button"
-                      onClick={() => deleteNotification(notif.id)}
+                      onClick={() => handleDeleteNotification(notif.id)}
                       aria-label="Xóa thông báo"
                       className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-[#43302E]/15 dark:border-[#C1DBE8]/20 hover:text-red-700 dark:hover:text-red-300"
                     >

@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {User} from 'firebase/auth';
 import {CornerDownRight, LogIn, MessageCircle, Send, Trash2} from 'lucide-react';
 import {
@@ -70,12 +70,17 @@ export const CommentsSection: React.FC<CommentsSectionProps> = ({
     return unsub;
   }, [characterId]);
 
+  const attemptedUidsRef = useRef<Set<string>>(new Set());
+
   // Fetch live author public profiles so nickname/avatar changes reflect on all comments
   useEffect(() => {
     const uniqueUids = Array.from(new Set(comments.map((c) => c.authorId).filter(Boolean)));
-    const missing = uniqueUids.filter((uid) => !authorProfiles[uid]);
+    const missing = uniqueUids.filter(
+      (uid) => !authorProfiles[uid] && !attemptedUidsRef.current.has(uid),
+    );
     if (missing.length === 0) return;
 
+    missing.forEach((uid) => attemptedUidsRef.current.add(uid));
     let active = true;
     Promise.all(missing.map(async (uid) => ({uid, prof: await getPublicProfile(uid)}))).then(
       (results) => {

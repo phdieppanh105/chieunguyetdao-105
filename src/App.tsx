@@ -99,6 +99,7 @@ export default function App() {
         return;
       }
 
+      setAuthNotice('');
       try {
         const [adminOk, userProf] = await Promise.all([
           verifyAdminAccess(),
@@ -181,13 +182,19 @@ export default function App() {
     window.scrollTo({top: 0, behavior: 'smooth'});
   }, []);
 
-  const navigateToCharacter = useCallback((id: string) => {
-    lastTrackedCardClickIdRef.current = id;
-    void incrementCharacterStat(id, 'viewCount');
-    window.history.pushState({}, '', `/character/${encodeURIComponent(id)}`);
-    setRoute({view: 'detail', characterId: id});
-    window.scrollTo({top: 0, behavior: 'smooth'});
-  }, []);
+  const navigateToCharacter = useCallback(
+    (id: string) => {
+      const isAlreadyViewing = route.view === 'detail' && route.characterId === id;
+      lastTrackedCardClickIdRef.current = isAlreadyViewing ? null : id;
+      void incrementCharacterStat(id, 'viewCount');
+      if (!isAlreadyViewing) {
+        window.history.pushState({}, '', `/character/${encodeURIComponent(id)}`);
+        setRoute({view: 'detail', characterId: id});
+      }
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    },
+    [route.view, route.characterId],
+  );
 
   const handleTrackDetailView = useCallback((id: string) => {
     if (lastTrackedCardClickIdRef.current === id) {
@@ -247,6 +254,7 @@ export default function App() {
         await toggleCharacterLike(characterId, user.uid);
       } catch (err) {
         console.error('Toggle like error:', err);
+        setAuthNotice('Không thể cập nhật lượt tim lúc này. Vui lòng thử lại.');
       } finally {
         setLikingIds((prev) => {
           const next = new Set(prev);
@@ -259,9 +267,15 @@ export default function App() {
   );
 
   const handleSignOut = async () => {
-    await signOut(auth);
-    if (route.view === 'admin') {
-      navigateHome();
+    try {
+      await signOut(auth);
+      setAuthNotice('');
+      if (route.view === 'admin') {
+        navigateHome();
+      }
+    } catch (err) {
+      console.error('Sign out error:', err);
+      setAuthNotice('Không thể đăng xuất lúc này. Vui lòng thử lại.');
     }
   };
 
@@ -302,8 +316,16 @@ export default function App() {
 
         {authNotice && (
           <div className="relative z-10 max-w-xl mx-auto mt-4 px-4 w-full">
-            <div className="rounded-xl border border-[#43302E]/15 dark:border-[#C1DBE8]/25 bg-[#FFF1B8]/70 dark:bg-[#271B1A] px-4 py-2.5 text-xs text-center">
-              {authNotice}
+            <div className="rounded-xl border border-[#43302E]/15 dark:border-[#C1DBE8]/25 bg-[#FFF1B8]/70 dark:bg-[#271B1A] px-4 py-2.5 text-xs text-center flex items-center justify-center gap-3">
+              <span>{authNotice}</span>
+              <button
+                type="button"
+                onClick={() => setAuthNotice('')}
+                aria-label="Đóng thông báo"
+                className="px-1.5 py-0.5 rounded-md hover:bg-[#43302E]/10 dark:hover:bg-white/10 font-semibold"
+              >
+                ×
+              </button>
             </div>
           </div>
         )}
